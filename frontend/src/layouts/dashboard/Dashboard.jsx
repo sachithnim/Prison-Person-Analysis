@@ -1,16 +1,9 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { useNavigate } from 'react-router-dom'
-import Button from '../../components/button/Button'
-import { ClipboardList, BarChart3, Users, Shield } from 'lucide-react'
-import SurveyModal from '../../components/surveyModal/SurveyModal'
+import { BarChart3, Users, Shield } from 'lucide-react'
 
 export default function Dashboard() {
   const navigate = useNavigate()
-  const [isSurveyModalOpen, setIsSurveyModalOpen] = useState(false)
-
-  const handleSurveyClick = () => {
-    setIsSurveyModalOpen(true)
-  }
 
   return (
     <div className="space-y-6">
@@ -18,30 +11,6 @@ export default function Dashboard() {
       <div className="bg-white rounded-xl shadow-sm p-6 border border-slate-200">
         <h1 className="text-3xl font-bold text-slate-900 mb-2">Dashboard</h1>
         <p className="text-slate-600">Welcome to the Prison Management System</p>
-      </div>
-
-      {/* Survey Button Section */}
-      <div className="bg-white rounded-xl shadow-sm p-8 border border-slate-200">
-        <div className="flex flex-col items-center justify-center text-center space-y-6">
-          <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-full p-6">
-            <ClipboardList className="w-16 h-16 text-blue-600" />
-          </div>
-          <div>
-            <h2 className="text-2xl font-bold text-slate-900 mb-2">Start Survey</h2>
-            <p className="text-slate-600 max-w-md">
-              Click the button below to begin the survey process. This will help you collect and analyze data.
-            </p>
-          </div>
-          <Button
-            variant="primary"
-            size="lg"
-            onClick={handleSurveyClick}
-            className="min-w-[200px]"
-          >
-            <ClipboardList className="w-5 h-5" />
-            Do Survey
-          </Button>
-        </div>
       </div>
 
       {/* Quick Stats Cards */}
@@ -82,13 +51,6 @@ export default function Dashboard() {
           </div>
         </div>
       </div>
-
-      {/* Survey Modal */}
-      <SurveyModal
-        isOpen={isSurveyModalOpen}
-        onClose={() => setIsSurveyModalOpen(false)}
-        inmateId={1}
-      />
     </div>
   )
 }

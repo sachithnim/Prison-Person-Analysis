@@ -9,12 +9,12 @@ import {
   X,
   ChevronLeft,
   UserPlus,
-  CameraIcon,
   Shield,
   AlertCircle,
   FileText,
   Settings,
   BarChart3,
+  Activity,
 } from "lucide-react";
 
 const sidebarItems = [
@@ -42,9 +42,9 @@ const sidebarItems = [
         icon: UserPlus,
       },
       {
-        name: "Security & Monitoring",
-        path: "/camera",
-        icon: CameraIcon,
+        name: "Mental Health & Monitoring",
+        path: "/mental-health-monitoring",
+        icon: Activity,
       },
     ]
   },

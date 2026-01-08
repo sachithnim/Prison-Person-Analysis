@@ -1,5 +1,23 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { Camera as CameraIcon, Loader, AlertCircle, Play, Square, Upload, CheckCircle, Video, Send, BarChart3, User } from 'lucide-react';
+import { 
+  Camera as CameraIcon, 
+  Loader, 
+  AlertCircle, 
+  Play, 
+  Square, 
+  Upload, 
+  CheckCircle, 
+  Video, 
+  Send, 
+  BarChart3, 
+  User,
+  Shield,
+  Activity,
+  FileText,
+  Radio,
+  Clock,
+  Settings
+} from 'lucide-react';
 import { useCamera } from '../../context/CameraContext';
 import Button from '../../components/button/Button';
 import Input from '../../components/input/Input';
@@ -76,18 +94,17 @@ export default function Camera() {
 
     try {
       const formData = new FormData();
-      // Send file as array format
       formData.append('file', uploadedFile);
 
-      await axiosInstance.post('http://127.0.0.1:5010/api/admin/upload_medical_record', formData, {
+      const response = await axiosInstance.post('http://127.0.0.1:5010/api/admin/upload_medical_record', formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
         },
       });
 
-      toast.success('Medical record uploaded successfully!');
+      const successMsg = response.data?.message || 'Medical record uploaded successfully!';
+      toast.success(successMsg);
       setUploadedFile(null);
-      // Reset file input
       const fileInput = document.getElementById('pdf-upload');
       if (fileInput) {
         fileInput.value = '';
@@ -110,7 +127,6 @@ export default function Camera() {
     try {
       recordedChunksRef.current = [];
       
-      // Try different mime types for browser compatibility
       let mimeType = 'video/webm;codecs=vp9';
       if (!MediaRecorder.isTypeSupported(mimeType)) {
         mimeType = 'video/webm;codecs=vp8';
@@ -152,7 +168,6 @@ export default function Camera() {
       setIsRecording(true);
       toast.success('Recording started...');
 
-      // Auto-stop after 5 seconds
       setTimeout(() => {
         if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
           mediaRecorderRef.current.stop();
@@ -189,13 +204,14 @@ export default function Camera() {
       formData.append('Username', videoUsername.trim());
       formData.append('video', videoBlob, 'video.webm');
 
-      await axiosInstance.post('http://127.0.0.1:5010/api/inmate/detect_emotion', formData, {
+      const response = await axiosInstance.post('http://127.0.0.1:5010/api/inmate/detect_emotion', formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
         },
       });
 
-      toast.success('Video sent successfully!');
+      const successMsg = response.data?.message || 'Video sent successfully!';
+      toast.success(successMsg);
       setShowVideoForm(false);
       setRecordedVideo(null);
       setVideoBlob(null);
@@ -235,484 +251,519 @@ export default function Camera() {
   };
 
   return (
-    <div className="h-full bg-gradient-to-br from-slate-50 to-slate-100">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="mb-4">
-          <div className="flex items-center gap-3 mb-2">
-            <CameraIcon className="w-8 h-8 text-blue-600" />
-            <h1 className="text-3xl font-bold text-slate-900">Security Monitoring</h1>
-          </div>
-          <p className="text-slate-600">Live camera feed for prison surveillance</p>
-        </div>
-
-        {/* Main Camera Container */}
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-          {/* Video Feed */}
-          <div className="lg:col-span-3">
-            <div className="bg-white rounded-lg shadow-lg overflow-hidden border border-slate-200">
-              <div className="relative bg-black aspect-video flex items-center justify-center">
-                {isLoading && (
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/50 z-10">
-                    <div className="text-center">
-                      <Loader className="w-12 h-12 text-blue-500 animate-spin mx-auto mb-3" />
-                      <p className="text-white font-medium">Initializing camera...</p>
-                    </div>
-                  </div>
-                )}
-
-                {error && !isCameraActive && (
-                  <div className="absolute inset-0 flex items-center justify-center bg-red-900/90 z-10 p-4">
-                    <div className="text-center">
-                      <AlertCircle className="w-12 h-12 text-red-300 mx-auto mb-3" />
-                      <p className="text-red-100 font-medium text-sm">{error}</p>
-                    </div>
-                  </div>
-                )}
-
-                <video
-                  ref={videoRef}
-                  className="w-full h-full object-cover"
-                  playsInline
-                  autoPlay
-                  muted
-                />
-              </div>
-
-              {/* Video Stats */}
-              <div className="bg-slate-900 text-white p-4 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div className={`w-3 h-3 rounded-full ${isCameraActive ? 'bg-green-500 animate-pulse' : 'bg-red-500'}`}></div>
-                  <span className="text-sm font-medium">
-                    {isCameraActive ? 'LIVE' : 'OFFLINE'}
-                  </span>
-                </div>
-                <span className="text-xs text-slate-400">
-                  {new Date().toLocaleTimeString()}
-                </span>
-              </div>
+    <div className="min-h-screen bg-slate-50 flex flex-col md:flex-row font-sans text-slate-900">
+      
+      {/* Sidebar / Monitor Control Panel */}
+      <div className="w-full md:w-80 bg-white border-r border-slate-200 flex flex-col shadow-sm h-screen sticky top-0 overflow-y-auto z-10 hidden md:flex">
+        <div className="p-6 border-b border-slate-100">
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-blue-600 rounded-lg shadow-lg shadow-blue-200">
+              <Shield className="w-6 h-6 text-white" />
+            </div>
+            <div>
+              <h1 className="text-xl font-bold text-slate-900 leading-tight">SecureView</h1>
+              <p className="text-xs text-slate-500 font-medium">Monitoring System</p>
             </div>
           </div>
+        </div>
 
-          {/* Control Panel */}
-          <div className="lg:col-span-1">
-            <div className="bg-white rounded-lg shadow-lg border border-slate-200 p-6 space-y-6">
-              {/* Device Selection */}
+        <div className="p-6 space-y-8">
+          {/* Camera Controls */}
+          <div>
+            <div className="flex items-center gap-2 mb-4">
+              <Settings className="w-4 h-4 text-slate-400" />
+              <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider">Device Settings</h3>
+            </div>
+            
+            <div className="space-y-4">
               <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-3">
-                  Select Camera
-                </label>
-                {devices.length > 0 ? (
+                <label className="block text-sm font-medium text-slate-700 mb-2">Select Camera</label>
+                <div className="relative">
                   <select
                     value={selectedDeviceId}
                     onChange={(e) => handleDeviceChange(e.target.value)}
                     disabled={isCameraActive}
-                    className="w-full px-3 py-2 border-2 border-slate-300 rounded-lg focus:border-blue-500 focus:outline-none text-sm disabled:bg-slate-100"
+                    className="w-full pl-3 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all disabled:opacity-50 appearance-none"
                   >
                     {devices.map((device, index) => (
                       <option key={device.deviceId} value={device.deviceId}>
                         {device.label || `Camera ${index + 1}`}
                       </option>
                     ))}
+                    {devices.length === 0 && <option value="">No cameras found</option>}
                   </select>
-                ) : (
-                  <p className="text-sm text-slate-500 p-2">No cameras found</p>
-                )}
+                  <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+                  </div>
+                </div>
               </div>
 
-              {/* Action Buttons */}
-              <div className="space-y-3">
+              <div className="grid grid-cols-1 gap-3">
                 {!isCameraActive ? (
                   <button
                     onClick={startCamera}
                     disabled={isLoading || devices.length === 0}
-                    className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-green-600 to-green-700 text-white font-semibold rounded-lg hover:shadow-lg transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="flex justify-center items-center gap-2 px-4 py-3 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold rounded-lg transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed group"
                   >
-                    <Play className="w-4 h-4" />
-                    View Camera
+                    <Play className="w-4 h-4 fill-current group-hover:scale-110 transition-transform" />
+                    Start Feed
                   </button>
                 ) : (
                   <button
                     onClick={stopCamera}
-                    className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-red-600 to-red-700 text-white font-semibold rounded-lg hover:shadow-lg transition-all"
+                    className="flex justify-center items-center gap-2 px-4 py-3 bg-red-50 hover:bg-red-100 text-red-600 font-semibold rounded-lg transition-all border border-red-200"
                   >
-                    <Square className="w-4 h-4" />
-                    Stop Camera
+                    <Square className="w-4 h-4 fill-current" />
+                    Stop Feed
                   </button>
                 )}
 
-                {!isRecording ? (
-                  <button
-                    onClick={handleStartRecording}
-                    disabled={!isCameraActive}
-                    className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white font-semibold rounded-lg hover:shadow-lg transition-all disabled:opacity-60 disabled:cursor-not-allowed"
-                  >
-                    <Video className="w-4 h-4" />
-                    Capture Video
-                  </button>
-                ) : (
-                  <button
-                    onClick={handleStopRecording}
-                    className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-red-600 to-red-700 text-white font-semibold rounded-lg hover:shadow-lg transition-all animate-pulse"
-                  >
-                    <Square className="w-4 h-4" />
-                    Recording... (5s)
-                  </button>
-                )}
-              </div>
-
-              {/* Status Info */}
-              <div className="pt-4 border-t border-slate-200">
-                <p className="text-xs font-semibold text-slate-700 mb-3 uppercase tracking-wider">
-                  Camera Status
-                </p>
-                <div className="space-y-2 text-sm">
-                  <div className="flex justify-between">
-                    <span className="text-slate-600">Status:</span>
-                    <span className={`font-semibold ${isCameraActive ? 'text-green-600' : 'text-red-600'}`}>
-                      {isCameraActive ? 'Active' : 'Inactive'}
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-600">Resolution:</span>
-                    <span className="text-slate-700 font-medium">
-                      {isCameraActive && videoRef.current?.videoWidth
-                        ? `${videoRef.current.videoWidth}x${videoRef.current.videoHeight}`
-                        : 'N/A'}
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-600">Cameras:</span>
-                    <span className="text-slate-700 font-medium">{devices.length}</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* File Upload Section */}
-              <div className="pt-4 border-t border-slate-200">
-                <label className="block text-sm font-semibold text-slate-700 mb-3">
-                  Upload Medical Record (PDF)
-                </label>
-                <div className="border-2 border-dashed border-slate-300 rounded-lg p-4 text-center hover:border-blue-500 transition-colors mb-3">
-                  <input
-                    type="file"
-                    id="pdf-upload"
-                    onChange={handleFileChange}
-                    className="hidden"
-                    accept="application/pdf"
-                  />
-                  <label
-                    htmlFor="pdf-upload"
-                    className="cursor-pointer flex flex-col items-center"
-                  >
-                    {uploadedFile ? (
-                      <div className="space-y-2">
-                        <CheckCircle className="w-8 h-8 text-green-600 mx-auto" />
-                        <p className="text-xs font-medium text-slate-900">
-                          {uploadedFile.name}
-                        </p>
-                        <p className="text-xs text-slate-500">
-                          Click to change file
-                        </p>
-                      </div>
-                    ) : (
-                      <div className="space-y-2">
-                        <Upload className="w-8 h-8 text-slate-400 mx-auto" />
-                        <p className="text-xs font-medium text-slate-700">
-                          Click to upload PDF
-                        </p>
-                        <p className="text-xs text-slate-500">
-                          Medical record file
-                        </p>
-                      </div>
-                    )}
-                  </label>
-                </div>
-                <Button
-                  variant="primary"
-                  onClick={handleFileUpload}
-                  disabled={!uploadedFile || isUploading}
-                  loading={isUploading}
-                  className="w-full"
-                  size="sm"
+                <button
+                  onClick={isRecording ? handleStopRecording : handleStartRecording}
+                  disabled={!isCameraActive}
+                  className={`flex justify-center items-center gap-2 px-4 py-3 font-semibold rounded-lg transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed ${
+                    isRecording 
+                      ? 'bg-red-600 text-white animate-pulse' 
+                      : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300'
+                  }`}
                 >
-                  <Upload className="w-4 h-4" />
-                  Upload File
-                </Button>
-              </div>
-
-              {/* Info Box */}
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                <p className="text-xs text-blue-700">
-                  <span className="font-semibold">Note:</span> Camera feed runs in background across all pages. Use global API to access frame data.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Video Upload Form - Prominent Section */}
-        {showVideoForm && recordedVideo && (
-          <div className="mt-6 bg-white rounded-lg shadow-lg border border-slate-200 p-6">
-            <div className="flex items-center justify-between mb-6">
-              <div className="flex items-center gap-3">
-                <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg p-3">
-                  <Video className="w-6 h-6 text-blue-600" />
-                </div>
-                <div>
-                  <h2 className="text-2xl font-bold text-slate-900">Send Video for Emotion Detection</h2>
-                  <p className="text-sm text-slate-600">Review your recorded video and submit for analysis</p>
-                </div>
-              </div>
-              <button
-                onClick={() => {
-                  setShowVideoForm(false);
-                  setRecordedVideo(null);
-                  setVideoBlob(null);
-                  setVideoUsername('');
-                }}
-                className="text-slate-400 hover:text-slate-600 transition-colors p-2 hover:bg-slate-100 rounded-lg"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Video Preview */}
-              <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-3">
-                  Video Preview
-                </label>
-                <div className="bg-slate-900 rounded-lg overflow-hidden">
-                  <video
-                    src={recordedVideo}
-                    controls
-                    className="w-full h-auto"
-                  />
-                </div>
-              </div>
-
-              {/* Upload Form */}
-              <div className="flex flex-col justify-center">
-                <div className="space-y-4">
-                  <Input
-                    type="text"
-                    label="Username"
-                    placeholder="Enter username for emotion detection"
-                    value={videoUsername}
-                    onChange={(e) => setVideoUsername(e.target.value)}
-                    required
-                  />
-                  
-                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                    <p className="text-xs text-blue-700 mb-2">
-                      <span className="font-semibold">Note:</span> This video will be analyzed for emotional state detection.
-                    </p>
-                    <p className="text-xs text-blue-600">
-                      Make sure the username matches the registered inmate.
-                    </p>
-                  </div>
-
-                  <div className="flex gap-3 pt-2">
-                    <Button
-                      variant="outline"
-                      onClick={() => {
-                        setShowVideoForm(false);
-                        setRecordedVideo(null);
-                        setVideoBlob(null);
-                        setVideoUsername('');
-                      }}
-                      className="flex-1"
-                    >
-                      Cancel
-                    </Button>
-                    <Button
-                      variant="primary"
-                      onClick={handleSendVideo}
-                      disabled={!videoUsername.trim() || isSendingVideo}
-                      loading={isSendingVideo}
-                      className="flex-1"
-                    >
-                      <Send className="w-4 h-4" />
-                      Send Video
-                    </Button>
-                  </div>
-                </div>
+                  {isRecording ? (
+                    <>
+                      <div className="w-2 h-2 rounded-full bg-white animate-bounce" />
+                      Recording...
+                    </>
+                  ) : (
+                    <>
+                      <Video className="w-4 h-4" />
+                      Capture Clip
+                    </>
+                  )}
+                </button>
               </div>
             </div>
           </div>
-        )}
 
-        {/* Analyze Inmate Section - Prominent */}
-        <div className="mt-6 bg-white rounded-lg shadow-lg border border-slate-200 p-6">
-          <div className="flex items-center gap-3 mb-6">
-            <div className="bg-gradient-to-br from-purple-50 to-indigo-50 rounded-lg p-3">
-              <BarChart3 className="w-6 h-6 text-purple-600" />
+          {/* Quick Actions */}
+          <div>
+            <div className="flex items-center gap-2 mb-4">
+              <FileText className="w-4 h-4 text-slate-400" />
+              <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider">Medical Records</h3>
             </div>
-            <div>
-              <h2 className="text-2xl font-bold text-slate-900">Analyze Inmate</h2>
-              <p className="text-sm text-slate-600">Get comprehensive mental health analysis for an inmate</p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* Input Section */}
-            <div className="lg:col-span-2">
-              <Input
-                type="text"
-                label="Inmate Username"
-                placeholder="Enter the username of the inmate to analyze"
-                value={analysisUsername}
-                onChange={(e) => setAnalysisUsername(e.target.value)}
-                icon={User}
-                required
+            
+            <div className="bg-slate-50 border border-dashed border-slate-300 rounded-xl p-4 transition-all hover:border-blue-400 hover:bg-blue-50/50 group">
+              <input
+                type="file"
+                id="pdf-upload"
+                onChange={handleFileChange}
+                className="hidden"
+                accept="application/pdf"
               />
+              <label htmlFor="pdf-upload" className="cursor-pointer block">
+                {uploadedFile ? (
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 bg-green-100 rounded-lg">
+                      <FileText className="w-5 h-5 text-green-600" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-slate-900 truncate">{uploadedFile.name}</p>
+                      <p className="text-xs text-green-600 font-medium">Ready to upload</p>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="text-center py-2">
+                    <Upload className="w-6 h-6 text-slate-400 mx-auto mb-2 group-hover:text-blue-500 transition-colors" />
+                    <p className="text-sm font-medium text-slate-700">Upload PDF Record</p>
+                    <p className="text-xs text-slate-400 mt-1">Click to browse files</p>
+                  </div>
+                )}
+              </label>
               
-              <div className="mt-4">
-                <Button
-                  variant="primary"
-                  onClick={handleAnalyze}
-                  disabled={!analysisUsername.trim() || isAnalyzing}
-                  loading={isAnalyzing}
-                  className="w-full"
-                  size="lg"
+              {uploadedFile && (
+                <button
+                  onClick={handleFileUpload}
+                  disabled={isUploading}
+                  className="w-full mt-3 flex items-center justify-center gap-2 px-3 py-2 bg-slate-900 text-white text-sm font-medium rounded-lg hover:bg-slate-800 transition-colors disabled:opacity-50"
                 >
-                  <BarChart3 className="w-5 h-5" />
-                  {isAnalyzing ? 'Analyzing...' : 'Start Analysis'}
-                </Button>
-              </div>
-            </div>
-
-            {/* Info Card */}
-            <div className="lg:col-span-1">
-              <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg p-5 h-full border border-blue-200">
-                <div className="space-y-3">
-                  <div className="flex items-start gap-2">
-                    <CheckCircle className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" />
-                    <div>
-                      <p className="text-sm font-semibold text-slate-900">Comprehensive Analysis</p>
-                      <p className="text-xs text-slate-600">Risk assessment and recommendations</p>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <CheckCircle className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" />
-                    <div>
-                      <p className="text-sm font-semibold text-slate-900">Mental Health Insights</p>
-                      <p className="text-xs text-slate-600">Suspected conditions and reasoning</p>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <CheckCircle className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" />
-                    <div>
-                      <p className="text-sm font-semibold text-slate-900">Actionable Recommendations</p>
-                      <p className="text-xs text-slate-600">Tailored intervention strategies</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
+                  {isUploading ? <Loader className="w-3 h-3 animate-spin" /> : <Upload className="w-3 h-3" />}
+                  Confirm Upload
+                </button>
+              )}
             </div>
           </div>
         </div>
 
-        {/* Analysis Results Card */}
-        {analysisData && analysisData.analysis && (
-          <div className="mt-6 bg-white rounded-lg shadow-lg border border-slate-200 p-6">
-            <div className="flex items-center justify-between mb-6">
-              <div className="flex items-center gap-3">
-                <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-lg p-3">
-                  <BarChart3 className="w-6 h-6 text-green-600" />
-                </div>
-                <div>
-                  <h2 className="text-2xl font-bold text-slate-900">Analysis Results</h2>
-                  <p className="text-sm text-slate-600">Comprehensive mental health assessment</p>
-                </div>
-              </div>
-              <button
-                onClick={() => setAnalysisData(null)}
-                className="text-slate-400 hover:text-slate-600 transition-colors p-2 hover:bg-slate-100 rounded-lg"
-              >
-                ✕
-              </button>
+        <div className="mt-auto p-6 border-t border-slate-100">
+          <div className="flex items-start gap-3 p-3 bg-blue-50 rounded-lg border border-blue-100">
+            <Activity className="w-4 h-4 text-blue-600 mt-0.5" />
+            <p className="text-xs text-blue-800 leading-relaxed">
+              System active. Global monitoring enabled across all connected nodes.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Content Area */}
+      <div className="flex-1 flex flex-col h-screen overflow-y-auto">
+        {/* Mobile Sidebar Toggle (Simplified for now, generally hidden on desktop) */}
+        <div className="md:hidden p-4 bg-white border-b border-slate-200 flex justify-between items-center">
+            <div className="flex items-center gap-2">
+              <Shield className="w-5 h-5 text-blue-600" />
+              <span className="font-bold text-slate-900">SecureView</span>
             </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              {/* Risk Level & Conditions */}
-              <div className="lg:col-span-1 space-y-4">
-                {/* Risk Level Card */}
-                <div className="bg-gradient-to-br from-slate-50 to-slate-100 rounded-lg p-4 border border-slate-200">
-                  <p className="text-xs font-semibold text-slate-600 uppercase tracking-wider mb-3">Risk Assessment</p>
-                  <div className="flex items-center gap-3 mb-3">
-                    <span className={`px-4 py-2 rounded-lg text-base font-bold ${
-                      analysisData.analysis.risk_level === 'High' ? 'bg-red-100 text-red-700 border-2 border-red-300' :
-                      analysisData.analysis.risk_level === 'Medium' ? 'bg-yellow-100 text-yellow-700 border-2 border-yellow-300' :
-                      'bg-green-100 text-green-700 border-2 border-green-300'
-                    }`}>
-                      {analysisData.analysis.risk_level}
-                    </span>
-                    {analysisData.analysis.urgent_alert && (
-                      <span className="px-3 py-1 bg-red-500 text-white rounded-full text-xs font-bold animate-pulse">
-                        URGENT
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-xs text-slate-600">
-                    {analysisData.analysis.risk_level === 'High' && 'Immediate attention required'}
-                    {analysisData.analysis.risk_level === 'Medium' && 'Monitor closely and provide support'}
-                    {analysisData.analysis.risk_level === 'Low' && 'Continue regular monitoring'}
-                  </p>
-                </div>
-
-                {/* Suspected Conditions */}
-                {analysisData.analysis.suspected_conditions && analysisData.analysis.suspected_conditions.length > 0 && (
-                  <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg p-4 border border-blue-200">
-                    <p className="text-xs font-semibold text-slate-700 uppercase tracking-wider mb-3">Suspected Conditions</p>
-                    <div className="flex flex-wrap gap-2">
-                      {analysisData.analysis.suspected_conditions.map((condition, index) => (
-                        <span key={index} className="px-3 py-1.5 bg-white text-blue-700 rounded-lg text-sm font-medium border border-blue-200 shadow-sm">
-                          {condition}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* Main Content */}
-              <div className="lg:col-span-2 space-y-4">
-                {/* Reasoning */}
-                <div className="bg-slate-50 rounded-lg p-5 border border-slate-200">
-                  <p className="text-sm font-semibold text-slate-900 mb-3 flex items-center gap-2">
-                    <span className="w-2 h-2 bg-blue-600 rounded-full"></span>
-                    Analysis Reasoning
-                  </p>
-                  <p className="text-sm text-slate-700 leading-relaxed">
-                    {analysisData.analysis.reasoning}
-                  </p>
-                </div>
-
-                {/* Recommended Actions */}
-                {analysisData.analysis.recommended_actions && analysisData.analysis.recommended_actions.length > 0 && (
-                  <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-lg p-5 border border-green-200">
-                    <p className="text-sm font-semibold text-slate-900 mb-4 flex items-center gap-2">
-                      <CheckCircle className="w-5 h-5 text-green-600" />
-                      Recommended Actions
-                    </p>
-                    <ul className="space-y-3">
-                      {analysisData.analysis.recommended_actions.map((action, index) => (
-                        <li key={index} className="flex items-start gap-3">
-                          <span className="flex-shrink-0 w-6 h-6 bg-white rounded-full flex items-center justify-center text-green-600 font-bold text-xs border-2 border-green-300 mt-0.5">
-                            {index + 1}
-                          </span>
-                          <span className="text-sm text-slate-700 leading-relaxed pt-0.5">{action}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
+            {/* Mobile controls would go here */}
+        </div>
+        
+        <div className="p-4 md:p-8 max-w-7xl w-full mx-auto space-y-6 md:space-y-8">
+          
+          {/* Header */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 className="text-2xl font-bold text-slate-900">Live Feed</h2>
+              <p className="text-slate-500">Real-time surveillance & analysis console</p>
+            </div>
+            
+            {/* Mobile-only visible simple controls or stats */}
+            <div className="flex items-center gap-2 px-3 py-1.5 bg-white border border-slate-200 rounded-full shadow-sm self-start sm:self-auto">
+              <div className={`w-2 h-2 rounded-full ${isCameraActive ? 'bg-green-500 animate-pulse' : 'bg-slate-300'}`} />
+              <span className="text-xs font-semibold text-slate-600">
+                {isCameraActive ? 'LIVE' : 'OFFLINE'}
+              </span>
             </div>
           </div>
-        )}
+          
+          {/* Mobile Control Access (Visible only on small screens) */}
+          <div className="md:hidden grid grid-cols-2 gap-3">
+             <button
+               onClick={isCameraActive ? stopCamera : startCamera}
+               className={`p-3 rounded-lg flex flex-col items-center justify-center gap-2 text-sm font-medium border ${
+                 isCameraActive ? 'bg-red-50 border-red-200 text-red-700' : 'bg-blue-50 border-blue-200 text-blue-700'
+               }`}
+             >
+                {isCameraActive ? <Square className="w-5 h-5" /> : <Play className="w-5 h-5" />}
+                {isCameraActive ? 'Stop Camera' : 'Start Camera'}
+             </button>
+             <button
+              onClick={isRecording ? handleStopRecording : handleStartRecording}
+              disabled={!isCameraActive}
+              className={`p-3 rounded-lg flex flex-col items-center justify-center gap-2 text-sm font-medium border ${
+                  isRecording 
+                  ? 'bg-red-600 text-white border-red-700' 
+                  : 'bg-white border-slate-200 text-slate-700'
+              }`}
+             >
+                <Video className="w-5 h-5" />
+                {isRecording ? 'Stop Rec' : 'Record'}
+             </button>
+          </div>
+
+          {/* Video Player */}
+          <div className="relative bg-slate-900 rounded-2xl overflow-hidden shadow-xl aspect-video ring-1 ring-slate-900/5 group">
+            {isLoading && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-900 z-10">
+                <Loader className="w-10 h-10 text-blue-500 animate-spin mb-4" />
+                <p className="text-slate-400 text-sm font-medium animate-pulse">Initializing Secure Stream...</p>
+              </div>
+            )}
+
+            {error && !isCameraActive && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-900/95 z-10">
+                <div className="w-16 h-16 bg-red-500/10 rounded-full flex items-center justify-center mb-4">
+                  <AlertCircle className="w-8 h-8 text-red-500" />
+                </div>
+                <p className="text-white font-semibold text-lg mb-2">Connection Failed</p>
+                <p className="text-slate-400 text-sm max-w-xs text-center">{error}</p>
+              </div>
+            )}
+            
+            <video
+              ref={videoRef}
+              className="w-full h-full object-cover"
+              playsInline
+              autoPlay
+              muted
+            />
+
+            {/* Video Overlays */}
+            <div className="absolute top-4 right-4 flex gap-2">
+              <div className="px-2 py-1 bg-black/40 backdrop-blur-md rounded text-xs font-mono text-white/90 border border-white/10 hidden sm:block">
+                CAM-{selectedDeviceId ? selectedDeviceId.slice(0, 4) : '01'}
+              </div>
+              <div className="px-2 py-1 bg-black/40 backdrop-blur-md rounded text-xs font-mono text-white/90 border border-white/10 flex items-center gap-2">
+                <Clock className="w-3 h-3" />
+                {new Date().toLocaleTimeString()}
+              </div>
+            </div>
+
+            {/* Rec Indicator */}
+            {isRecording && (
+              <div className="absolute top-4 left-4 flex items-center gap-2 px-3 py-1.5 bg-red-600/90 backdrop-blur-sm rounded-full text-white text-xs font-bold animate-pulse shadow-lg shadow-red-900/20">
+                <div className="w-2 h-2 bg-white rounded-full" />
+                REC
+              </div>
+            )}
+            
+            {/* Grid Overlay (Optional visual flair) */}
+            <div className="absolute inset-0 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+              <div className="w-full h-full" style={{ 
+                backgroundImage: 'linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px)', 
+                backgroundSize: '100px 100px' 
+              }}></div>
+            </div>
+          </div>
+
+          {/* Tools Grid */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            
+            {/* 1. Emotion Detection (Video) */}
+            {(showVideoForm || isRecording) && (
+              <div className={`col-span-1 lg:col-span-2 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden transition-all duration-300 ${showVideoForm ? 'opacity-100 translate-y-0' : 'opacity-50 translate-y-4'}`}>
+                <div className="p-6 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 bg-indigo-100 rounded-lg">
+                      <Video className="w-5 h-5 text-indigo-600" />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-slate-900">Emotion Analysis</h3>
+                      <p className="text-xs text-slate-500">Submit video clip for AI processing</p>
+                    </div>
+                  </div>
+                  {showVideoForm && (
+                     <button
+                     onClick={() => {
+                       setShowVideoForm(false);
+                       setRecordedVideo(null);
+                       setVideoBlob(null);
+                       setVideoUsername('');
+                     }}
+                     className="text-slate-400 hover:text-slate-600 hover:bg-slate-100 p-2 rounded-lg transition-colors"
+                   >
+                     ✕
+                   </button>
+                  )}
+                </div>
+                
+                <div className="p-6 grid md:grid-cols-2 gap-6">
+                  <div className="bg-slate-900 rounded-lg overflow-hidden aspect-video relative group">
+                    {recordedVideo ? (
+                      <video src={recordedVideo} controls className="w-full h-full object-contain" />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-slate-500">
+                        <p className="text-sm">Video preview will appear here</p>
+                      </div>
+                    )}
+                  </div>
+                  
+                  <div className="flex flex-col justify-center space-y-4">
+                    <Input
+                      type="text"
+                      label="Inmate Identifier"
+                      placeholder="Enter ID or Username"
+                      value={videoUsername}
+                      onChange={(e) => setVideoUsername(e.target.value)}
+                      icon={User}
+                    />
+                    
+                    <div className="pt-2 flex gap-3">
+                      <Button
+                        variant="secondary"
+                        onClick={() => {
+                          setShowVideoForm(false);
+                          setRecordedVideo(null);
+                          setVideoBlob(null);
+                          setVideoUsername('');
+                        }}
+                        className="flex-1"
+                      >
+                        Discard
+                      </Button>
+                      <Button
+                        variant="primary"
+                        onClick={handleSendVideo}
+                        disabled={!videoUsername.trim() || isSendingVideo || !recordedVideo}
+                        loading={isSendingVideo}
+                        className="flex-1 bg-indigo-600 hover:bg-indigo-700"
+                      >
+                        <Send className="w-4 h-4 mr-2" />
+                        Analyze Emotion
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* 2. Comprehensive Analysis */}
+            <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+               <div className="p-6 border-b border-slate-100 bg-slate-50/50">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 bg-purple-100 rounded-lg">
+                      <BarChart3 className="w-5 h-5 text-purple-600" />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-slate-900">Inmate Analytics</h3>
+                      <p className="text-xs text-slate-500">Deep behavioral profiling</p>
+                    </div>
+                  </div>
+                </div>
+                
+                <div className="p-6">
+                   <div className="flex flex-col sm:flex-row gap-4 items-end">
+                      <div className="flex-1 w-full">
+                        <Input
+                          type="text"
+                          label="Target Inmate"
+                          placeholder="Search by username..."
+                          value={analysisUsername}
+                          onChange={(e) => setAnalysisUsername(e.target.value)}
+                          icon={User}
+                        />
+                      </div>
+                      <Button
+                        variant="primary"
+                        onClick={handleAnalyze}
+                        disabled={!analysisUsername.trim() || isAnalyzing}
+                        loading={isAnalyzing}
+                        className="w-full sm:w-auto bg-purple-600 hover:bg-purple-700 mb-0.5" 
+                      >
+                        Run Analysis
+                      </Button>
+                   </div>
+                   
+                   <div className="mt-6 p-4 bg-purple-50 rounded-xl border border-purple-100">
+                      <div className="flex items-start gap-3">
+                         <div className="p-1.5 bg-white rounded-full text-purple-600 shadow-sm mt-0.5">
+                            <Radio className="w-4 h-4" />
+                         </div>
+                         <div>
+                            <p className="text-sm font-semibold text-purple-900">AI-Powered Insights</p>
+                            <p className="text-xs text-purple-700 mt-1 leading-relaxed">
+                               Generates a complete risk profile based on historical data, recent behavior, and emotion logs.
+                            </p>
+                         </div>
+                      </div>
+                   </div>
+                </div>
+            </div>
+
+            {/* 3. Recent Alerts / Quick Stats */}
+            <div className="bg-slate-50 rounded-xl border border-dashed border-slate-300 p-6 flex flex-col items-center justify-center text-center px-8">
+               <div className="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center mb-3 group-hover:bg-slate-200 transition-colors">
+                  <Activity className="w-6 h-6 text-slate-400" />
+               </div>
+               <h4 className="text-sm font-semibold text-slate-900">System Activity</h4>
+               <p className="text-xs text-slate-500 mt-1">
+                  Real-time alerts and logs will appear here. Warning: System logs are read-only.
+               </p>
+            </div>
+
+          </div>
+
+          {/* Analysis Results Display */}
+          {analysisData && analysisData.analysis && (
+            <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+              <div className="bg-white rounded-xl shadow-lg border border-slate-200 overflow-hidden">
+                <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-gradient-to-r from-slate-50 to-white">
+                  <div>
+                    <h2 className="text-xl font-bold text-slate-900">Analysis Report</h2>
+                    <p className="text-xs text-slate-500 font-mono mt-1">REF: {Math.random().toString(36).substr(2, 9).toUpperCase()}</p>
+                  </div>
+                  <button 
+                    onClick={() => setAnalysisData(null)}
+                    className="text-slate-400 hover:text-slate-600 p-2 hover:bg-slate-100 rounded-lg transition-colors"
+                  >
+                    Close Report
+                  </button>
+                </div>
+
+                <div className="grid md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-100">
+                  {/* Column 1: Risk & Conditions */}
+                  <div className="p-6 space-y-6">
+                    <div>
+                      <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Risk Assessment</p>
+                      <div className={`p-4 rounded-xl border-2 ${
+                        analysisData.analysis.risk_level === 'High' ? 'bg-red-50 border-red-100' :
+                        analysisData.analysis.risk_level === 'Medium' ? 'bg-orange-50 border-orange-100' :
+                        'bg-green-50 border-green-100'
+                      }`}>
+                         <div className="flex items-center justify-between mb-2">
+                            <span className={`text-lg font-bold ${
+                              analysisData.analysis.risk_level === 'High' ? 'text-red-700' :
+                              analysisData.analysis.risk_level === 'Medium' ? 'text-orange-700' :
+                              'text-green-700'
+                            }`}>
+                               {analysisData.analysis.risk_level} Level
+                            </span>
+                            {analysisData.analysis.urgent_alert && (
+                               <span className="flex h-3 w-3 relative">
+                                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                                  <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
+                               </span>
+                            )}
+                         </div>
+                         <div className="w-full bg-slate-200 rounded-full h-2 mb-2">
+                            <div className={`h-2 rounded-full ${
+                               analysisData.analysis.risk_level === 'High' ? 'bg-red-500 w-[90%]' :
+                               analysisData.analysis.risk_level === 'Medium' ? 'bg-orange-500 w-[60%]' :
+                               'bg-green-500 w-[30%]'
+                            }`}></div>
+                         </div>
+                         <p className="text-xs text-slate-600">
+                            Based on cumulative behavioral data
+                         </p>
+                      </div>
+                    </div>
+
+                    {analysisData.analysis.suspected_conditions && (
+                      <div>
+                        <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Observed Patterns</p>
+                        <div className="flex flex-wrap gap-2">
+                          {analysisData.analysis.suspected_conditions.map((condition, i) => (
+                            <span key={i} className="px-3 py-1 bg-slate-100 text-slate-700 rounded-lg text-sm font-medium border border-slate-200">
+                              {condition}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Column 2: Reasoning */}
+                  <div className="p-6 md:col-span-2 space-y-6">
+                     <div>
+                        <h4 className="flex items-center gap-2 font-semibold text-slate-900 mb-3">
+                           <Activity className="w-4 h-4 text-blue-500" />
+                           Clinical Reasoning
+                        </h4>
+                        <div className="bg-slate-50 p-5 rounded-xl text-slate-700 text-sm leading-relaxed border border-slate-100">
+                           {analysisData.analysis.reasoning}
+                        </div>
+                     </div>
+
+                     {analysisData.analysis.recommended_actions && (
+                        <div>
+                           <h4 className="flex items-center gap-2 font-semibold text-slate-900 mb-3">
+                              <CheckCircle className="w-4 h-4 text-green-500" />
+                              Recommended Intervention
+                           </h4>
+                           <div className="grid sm:grid-cols-2 gap-3">
+                              {analysisData.analysis.recommended_actions.map((action, i) => (
+                                 <div key={i} className="flex items-start gap-3 p-3 bg-white border border-slate-100 rounded-lg shadow-sm">
+                                    <div className="flex-shrink-0 w-6 h-6 bg-slate-100 rounded-full flex items-center justify-center text-xs font-bold text-slate-600">
+                                       {i + 1}
+                                    </div>
+                                    <p className="text-sm text-slate-600 pt-0.5">{action}</p>
+                                 </div>
+                              ))}
+                           </div>
+                        </div>
+                     )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+        </div>
       </div>
     </div>
   );
