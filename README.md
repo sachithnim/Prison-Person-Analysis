@@ -4,7 +4,6 @@ A practice project for inmate mental health assessment. It reads an inmate's emo
 
 It's separate from, but related to, the mental health component I built for our final-year research project, the **[AI-Driven Integrated Prison Management System](https://github.com/sachithnim/AI-Driven-Integrated-Prison-Management-System-for-Sri-Lanka)**.
 
-🌐 Project page: **[sachithwasala.me/project/inmate-emotion-mental-health-analyzer](https://sachithwasala.me/project/inmate-emotion-mental-health-analyzer/)**
 
 ---
 
